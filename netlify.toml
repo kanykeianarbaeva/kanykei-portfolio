@@ -1,0 +1,12 @@
+# Настройки Netlify для сайта-портфолио Каныкей.
+# Сборки нет: сайт — готовые файлы HTML, CSS и JS.
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+# Страховка: даже если CLAUDE.md случайно попадёт в проект, на сайте его не будет
+[[redirects]]
+  from = "/CLAUDE.md"
+  to = "/404"
+  status = 404
+  force = true

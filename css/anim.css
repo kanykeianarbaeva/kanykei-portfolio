@@ -1,0 +1,169 @@
+/* =========================================================
+   Анимации и «фишки» (шаг 5). Всё движение сайта — здесь.
+   Для тех, у кого в системе включено «уменьшить движение»,
+   всё отключается в самом конце файла.
+   ========================================================= */
+
+/* ---------- предмет сцены: обёртка и слои ---------- */
+.scene-object { display: block; }
+/* тень рисуем у каждой картинки отдельно, а не у всей обёртки:
+   иначе в Chrome у движущихся предметов тень обрезается по краю */
+.scene-object { filter: none; }
+.scene-object__img, img.fx-layer { filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .14)); }
+.scene-object__img { position: relative; z-index: 1; display: block; width: 100%; height: auto; }
+/* сцена обрезала всё, что выходит за её край, — и тень предмета у правого края тоже.
+   На ноутбуке разрешаем выходить вправо-влево (там колонка чата), сверху и снизу обрезаем как раньше */
+@media (min-width: 861px), (orientation: landscape) and (min-width: 561px) {
+  .stage { overflow: visible; overflow-y: clip; }
+}
+.fx-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.fx-under { z-index: 0; }
+.fx-over  { z-index: 2; }
+img.fx-layer { object-fit: contain; }
+
+/* 1. Трубка покачивается на проводе. Вправо (к краю) — сильнее,
+      влево (ко мне) — чуть-чуть, чтобы не задеть голову. */
+.scene-object[data-object="phone"] .scene-object__img {
+  transform-origin: 50% 0;
+  animation: fxSwing 3.8s ease-in-out infinite;
+}
+@keyframes fxSwing {
+  0%, 100% { rotate: 1.5deg; }
+  50%      { rotate: -4deg; }
+}
+
+/* 3а. Ноутбук: на экране «печатается» код, потом снова </> */
+.fx-code { overflow: visible; }
+.fx-code__screen { opacity: 0; animation: fxScreen 9s ease-in-out infinite; }
+.fx-code__line {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  scale: 0 1;
+  animation: fxType 9s linear infinite;
+  animation-delay: calc(var(--i) * .32s);
+}
+@keyframes fxScreen {
+  0%, 22%   { opacity: 0; }
+  27%, 86%  { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+@keyframes fxType {
+  0%, 28% { scale: 0 1; }
+  31%     { scale: 1 1; }
+  100%    { scale: 1 1; }
+}
+
+/* 3б. Лампочка чуть мигает: тёплое свечение то ярче, то тише */
+.fx-glow {
+  position: absolute;
+  left: 48%; top: 41%;
+  width: 78%; aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 102, .85) 0%, rgba(250, 190, 55, .45) 32%, rgba(250, 190, 55, 0) 66%);
+  mix-blend-mode: multiply;
+  animation: fxFlicker 4.2s linear infinite;
+}
+@keyframes fxFlicker {
+  0%, 100% { opacity: .55; }
+  20%  { opacity: .8; }
+  22%  { opacity: .35; }
+  24%  { opacity: .85; }
+  48%  { opacity: .65; }
+  70%  { opacity: .9; }
+  72%  { opacity: .45; }
+  73%  { opacity: .9; }
+}
+
+/* 3в. Молнии у громкоговорителя дрожат короткими очередями */
+.fx-bolts {
+  transform-origin: 76% 34%;
+  animation: fxBuzz 2.4s linear infinite;
+}
+@keyframes fxBuzz {
+  0%, 52%, 100% { translate: 0 0; rotate: 0deg; }
+  56% { translate: 3px -2px; rotate: 2.5deg; }
+  60% { translate: -2px 1px; rotate: -2deg; }
+  64% { translate: 3px 0;    rotate: 1.5deg; }
+  68% { translate: -1px -2px; rotate: -1.5deg; }
+  72% { translate: 2px 1px;  rotate: 1deg; }
+  76% { translate: 0 0;      rotate: 0deg; }
+}
+
+/* 3г. Хлопушка: верхняя планка закрывается — «хлоп!» — и снова открывается */
+.fx-arm {
+  transform-origin: 13.5% 45.6%;   /* ось — верхний винт на уголке */
+  animation: fxClap 4s ease-in-out infinite;
+}
+@keyframes fxClap {
+  0%, 60% { rotate: 0deg; }
+  68%     { rotate: 14deg; animation-timing-function: ease-out; }
+  71%     { rotate: 11.5deg; }
+  74%     { rotate: 14deg; }
+  92%, 100% { rotate: 0deg; }
+}
+
+/* ---------- 2. Стикеры «шлёпаются», как наклейки, и потом еле плавают ---------- */
+.sticker svg {
+  animation:
+    fxStick .5s cubic-bezier(.34, 1.56, .64, 1) both,
+    fxFloat 2.8s ease-in-out infinite alternate;
+  animation-delay: calc(var(--d, 0) * 1ms + 200ms), calc(var(--d, 0) * 1ms + 700ms);
+}
+.sticker:nth-child(1) { --d: 0; }
+.sticker:nth-child(2) { --d: 110; }
+.sticker:nth-child(3) { --d: 220; }
+.sticker:nth-child(4) { --d: 330; }
+@keyframes fxStick {
+  0%   { opacity: 0; scale: 1.8; }
+  60%  { opacity: 1; scale: .9; }
+  100% { opacity: 1; scale: 1; }
+}
+@keyframes fxFloat {
+  from { translate: 0 0;    rotate: -5deg; }
+  to   { translate: 0 -7px; rotate: 5deg; }
+}
+
+/* ---------- 4. Логотип: буквы выкладываются по одной при загрузке ---------- */
+.logo span { animation: fxLetter .45s cubic-bezier(.34, 1.56, .64, 1) both; }
+.logo span:nth-child(1)  { animation-delay: .05s; }
+.logo span:nth-child(2)  { animation-delay: .11s; }
+.logo span:nth-child(3)  { animation-delay: .17s; }
+.logo span:nth-child(4)  { animation-delay: .23s; }
+.logo span:nth-child(5)  { animation-delay: .29s; }
+.logo span:nth-child(6)  { animation-delay: .35s; }
+.logo span:nth-child(7)  { animation-delay: .41s; }
+.logo span:nth-child(8)  { animation-delay: .47s; }
+.logo span:nth-child(9)  { animation-delay: .53s; }
+.logo span:nth-child(10) { animation-delay: .59s; }
+@keyframes fxLetter {
+  from { opacity: 0; scale: .3; }
+  to   { opacity: 1; scale: 1; }
+}
+/* при наведении буквы наклоняются в другую сторону — без подпрыгивания */
+.logo:hover span:nth-child(n) { transform: rotate(calc(var(--r) * -1.5)); }
+
+/* ---------- 6. Кнопки «как бумага» (карточки работ стоят на месте) ---------- */
+/* translate/rotate — отдельные свойства, поэтому не спорят с анимацией появления */
+.opt, .btn, .pill { transition: translate .18s ease, rotate .18s ease; }
+@media (hover: hover) {
+  .opt:hover, .btn:hover { translate: 0 -3px; rotate: -1.5deg; }
+  .opt:nth-child(even):hover, .btn:nth-child(even):hover { rotate: 1.5deg; }
+  .pill:hover { translate: 0 -2px; rotate: -1deg; }
+  /* старые наклоны из style.css заменяем этими, чтобы не складывались */
+  .btn:hover, .pill:hover { transform: none; }
+}
+.opt:active, .btn:active { translate: 0 0; rotate: 0deg; }
+
+/* ---------- 5. Конфетти из сердечек и звёзд (делает js/fx.js) ---------- */
+.fx-confetti { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
+.fx-confetti__piece { position: absolute; top: -24px; width: 16px; height: 16px; }
+.fx-confetti__piece svg { display: block; width: 100%; height: 100%; }
+
+/* ---------- «уменьшить движение»: выключаем всё ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .scene-object__img, .fx-code__screen, .fx-code__line, .fx-glow, .fx-bolts, .fx-arm,
+  .sticker svg, .logo span { animation: none !important; }
+  .fx-code__line { scale: 1 1; }
+  .fx-glow { opacity: .6; }
+}

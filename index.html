@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Каныкей — AI-креатор</title>
+  <meta name="description" content="Портфолио Каныкей: сайты, дизайн и видео, созданные вместе с ИИ. Поговори со мной — и я всё покажу.">
+
+  <!-- превью ссылки в мессенджерах -->
+  <meta property="og:title" content="Каныкей — AI-креатор">
+  <meta property="og:description" content="Сайты, дизайн и видео, созданные вместе с ИИ. Поговори со мной — и я всё покажу.">
+  <meta property="og:url" content="https://kanykei-portfolio.netlify.app/">
+  <meta property="og:image" content="https://kanykei-portfolio.netlify.app/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Каныкей — AI-креатор: сайты, дизайн и видео вместе с ИИ">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:type" content="website">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M6 8 L58 4 L60 56 L4 60Z' fill='%23F055A5'/%3E%3Ctext x='32' y='45' font-family='Arial Black,Arial' font-size='36' font-weight='900' text-anchor='middle' fill='%23151515'%3EК%3C/text%3E%3C/svg%3E">
+
+  <link rel="preload" href="fonts/onest-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/dela-gothic-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/anim.css">
+</head>
+<body>
+
+  <header class="header">
+    <button class="logo" id="logo" type="button" aria-label="AI-креатор — начать разговор сначала">
+      <span style="--c:#F055A5;--r:-4deg">A</span><span style="--c:#FABE37;--r:3deg">I</span><span style="--c:#fff;--r:-2deg">-</span><span style="--c:#7A88FE;--r:5deg">К</span><span style="--c:#CCD537;--r:-3deg">Р</span><span style="--c:#fff;--r:2deg">Е</span><span style="--c:#F055A5;--r:-5deg">А</span><span style="--c:#BFDFF2;--r:4deg">Т</span><span style="--c:#FABE37;--r:-2deg">О</span><span style="--c:#fff;--r:3deg">Р</span>
+    </button>
+    <a class="pill pill--tg" id="tg-header" href="https://t.me/kanykei_anarbaeva" target="_blank" rel="noopener" aria-label="Написать в Telegram">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 3.3 2.9 10.5c-1 .4-1 1.8.1 2.1l4.6 1.4 1.8 5.6c.3.8 1.3 1 1.9.4l2.6-2.5 4.6 3.4c.7.5 1.7.1 1.9-.7L23 4.6c.2-1-.6-1.7-1.4-1.3Zm-3.3 4.1-8 7.2-.3 3.3-1.4-4.4 9.2-6.4c.4-.3.8.1.5.3Z"/></svg>
+      <span class="pill__text">Telegram</span>
+    </a>
+  </header>
+
+  <main class="layout">
+    <!-- слева: мини-я -->
+    <aside class="stage" id="stage" aria-label="Каныкей">
+      <div class="stage__inner">
+        <div class="stickers" id="stickers" aria-hidden="true"></div>
+        <div class="scene-object" id="scene-object" hidden>
+          <img class="scene-object__img" id="scene-object-img" alt="">
+        </div>
+        <img class="avatar" id="avatar" src="images/avatar/mini-ya-02-hello.webp" alt="Каныкей машет рукой" width="900" height="1200">
+        <div class="nameplate" id="nameplate">Каныкей</div>
+      </div>
+    </aside>
+
+    <!-- справа: чат -->
+    <section class="chat" aria-label="Разговор с Каныкей">
+      <div class="feed" id="feed" aria-live="polite"></div>
+      <div class="options" id="options" role="group" aria-label="Варианты ответа"></div>
+    </section>
+  </main>
+
+  <noscript>
+    <p class="noscript">Включи JavaScript, чтобы поговорить с Каныкей. Или напиши мне в Telegram: <a href="https://t.me/kanykei_anarbaeva">@kanykei_anarbaeva</a></p>
+  </noscript>
+
+  <script src="js/content.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/chat.js"></script>
+</body>
+</html>
