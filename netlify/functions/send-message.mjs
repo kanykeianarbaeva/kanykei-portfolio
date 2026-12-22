@@ -11,30 +11,48 @@
 
 const LIMITS = { name: 80, telegram: 64, message: 1500 };
 
-// письма принимаем только с самого сайта (и его бесплатных предпросмотров)
-const SITE_HOST = 'kanykei-portfolio.netlify.app';
+// письма принимаем только с наших страниц:
+// GitHub Pages (основной адрес сайта) и Netlify (сам «почтальон» и бесплатные предпросмотры)
+const NETLIFY_HOST = 'kanykei-portfolio.netlify.app';
+const PAGES_HOST = 'kanykeianarbaeva.github.io';
 
-const reply = (status, body) =>
+function allowedOrigin(req) {
+  const origin = req.headers.get('origin') || req.headers.get('referer') || '';
+  try {
+    const url = new URL(origin);
+    const host = url.hostname;
+    if (host === PAGES_HOST || host === NETLIFY_HOST || host.endsWith(`--${NETLIFY_HOST}`)) return url.origin;
+  } catch { /* нет адреса — не наш сайт */ }
+  return null;
+}
+
+// разрешение браузеру отправлять письмо с другого адреса (GitHub Pages → Netlify)
+const cors = (origin) => (origin ? {
+  'Access-Control-Allow-Origin': origin,
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Max-Age': '86400',
+  'Vary': 'Origin',
+} : { 'Vary': 'Origin' });
+
+const reply = (status, body, origin) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors(origin) },
   });
 
 const clean = (value, max) => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 export default async (req) => {
-  if (req.method !== 'POST') return reply(405, { ok: false, error: 'method' });
+  const origin = allowedOrigin(req);
 
-  // простая защита: запрос должен прийти со страницы нашего сайта
-  const origin = req.headers.get('origin') || req.headers.get('referer') || '';
-  let host = '';
-  try { host = new URL(origin).hostname; } catch { /* нет адреса — не наш сайт */ }
-  if (host !== SITE_HOST && !host.endsWith(`--${SITE_HOST}`)) {
-    return reply(403, { ok: false, error: 'origin' });
-  }
+  // браузер сначала «спрашивает разрешения» (OPTIONS), потом отправляет письмо (POST)
+  if (req.method === 'OPTIONS') return new Response(null, { status: origin ? 204 : 403, headers: cors(origin) });
+  if (req.method !== 'POST') return reply(405, { ok: false, error: 'method' }, origin);
+  if (!origin) return reply(403, { ok: false, error: 'origin' }, null);
 
   let data;
-  try { data = await req.json(); } catch { return reply(400, { ok: false, error: 'json' }); }
+  try { data = await req.json(); } catch { return reply(400, { ok: false, error: 'json' }, origin); }
 
   const name = clean(data.name, LIMITS.name);
   const telegram = clean(data.telegram, LIMITS.telegram);
@@ -42,13 +60,13 @@ export default async (req) => {
   const message = String(data.message ?? '').trim().slice(0, LIMITS.message);
   const source = data.source === 'Особенный запрос' ? 'Особенный запрос' : 'Контакты';
 
-  if (!name || !telegram || message.length < 2) return reply(400, { ok: false, error: 'empty' });
+  if (!name || !telegram || message.length < 2) return reply(400, { ok: false, error: 'empty' }, origin);
 
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chatId) {
     console.error('Не заданы TELEGRAM_BOT_TOKEN или TELEGRAM_CHAT_ID в настройках Netlify');
-    return reply(500, { ok: false, error: 'config' });
+    return reply(500, { ok: false, error: 'config' }, origin);
   }
 
   // ник превращаем в ссылку, чтобы ответить в одно касание
@@ -75,12 +93,12 @@ export default async (req) => {
     if (!tg.ok) {
       // в журнал пишем только код ошибки — без токена
       console.error('Telegram ответил ошибкой', tg.status, await tg.text());
-      return reply(502, { ok: false, error: 'telegram' });
+      return reply(502, { ok: false, error: 'telegram' }, origin);
     }
   } catch (err) {
     console.error('Не удалось связаться с Telegram', err.message);
-    return reply(502, { ok: false, error: 'network' });
+    return reply(502, { ok: false, error: 'network' }, origin);
   }
 
-  return reply(200, { ok: true });
+  return reply(200, { ok: true }, origin);
 };

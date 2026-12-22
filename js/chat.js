@@ -351,7 +351,8 @@
       await wait(700);
       return;
     }
-    const res = await fetch('/.netlify/functions/send-message', {
+    // страницы сайта живут на GitHub Pages, а «почтальон» — на Netlify, поэтому адрес полный
+    const res = await fetch('https://kanykei-portfolio.netlify.app/.netlify/functions/send-message', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
